@@ -1,46 +1,63 @@
-import { ScrollView, Text, View, TouchableOpacity } from "react-native";
+import { ScrollView, View, Text, RefreshControl } from "react-native";
+import { useRouter } from "expo-router";
+import { useState } from "react";
 
 import { ScreenContainer } from "@/components/screen-container";
+import { SentenceGroupCard } from "@/components/sentence-group-card";
+import { sentenceGroups } from "@/lib/sentence-data";
+import { useColors } from "@/hooks/use-colors";
 
-/**
- * Home Screen - NativeWind Example
- *
- * This template uses NativeWind (Tailwind CSS for React Native).
- * You can use familiar Tailwind classes directly in className props.
- *
- * Key patterns:
- * - Use `className` instead of `style` for most styling
- * - Theme colors: use tokens directly (bg-background, text-foreground, bg-primary, etc.); no dark: prefix needed
- * - Responsive: standard Tailwind breakpoints work on web
- * - Custom colors defined in tailwind.config.js
- */
 export default function HomeScreen() {
+  const router = useRouter();
+  const colors = useColors();
+  const [refreshing, setRefreshing] = useState(false);
+
+  const onRefresh = () => {
+    setRefreshing(true);
+    // Simulate refresh delay
+    setTimeout(() => {
+      setRefreshing(false);
+    }, 500);
+  };
+
+  const handleGroupPress = (groupId: string) => {
+    router.push({
+      pathname: "/sentence-detail",
+      params: { groupId },
+    });
+  };
+
   return (
-    <ScreenContainer className="p-6">
-      <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
-        <View className="flex-1 gap-8">
-          {/* Hero Section */}
-          <View className="items-center gap-2">
-            <Text className="text-4xl font-bold text-foreground">Welcome</Text>
-            <Text className="text-base text-muted text-center">
-              Edit app/(tabs)/index.tsx to get started
-            </Text>
-          </View>
+    <ScreenContainer className="p-0">
+      <ScrollView
+        contentContainerStyle={{ flexGrow: 1 }}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            tintColor={colors.primary}
+          />
+        }
+      >
+        {/* Header */}
+        <View className="px-6 pt-6 pb-4">
+          <Text className="text-4xl font-bold text-foreground mb-2">
+            English Practice
+          </Text>
+          <Text className="text-base text-muted">
+            Learn conversation through structured sentences
+          </Text>
+        </View>
 
-          {/* Example Card */}
-          <View className="w-full max-w-sm self-center bg-surface rounded-2xl p-6 shadow-sm border border-border">
-            <Text className="text-lg font-semibold text-foreground mb-2">NativeWind Ready</Text>
-            <Text className="text-sm text-muted leading-relaxed">
-              Use Tailwind CSS classes directly in your React Native components.
-            </Text>
-          </View>
-
-          {/* Example Button */}
-          <View className="items-center">
-            <TouchableOpacity className="bg-primary px-6 py-3 rounded-full active:opacity-80">
-              <Text className="text-background font-semibold">Get Started</Text>
-            </TouchableOpacity>
-          </View>
+        {/* Sentence Groups */}
+        <View className="px-6 pb-6">
+          {sentenceGroups.map((group) => (
+            <SentenceGroupCard
+              key={group.id}
+              group={group}
+              onPress={() => handleGroupPress(group.id)}
+            />
+          ))}
         </View>
       </ScrollView>
     </ScreenContainer>
